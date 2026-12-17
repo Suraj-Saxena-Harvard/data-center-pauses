@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data center pauses are about to expire</title>
+<meta name="claude:search" content="A scroll-driven data story about why U.S. towns are passing moratoria, bans and zoning rules on data centers. Stacked column chart of restrictions per year, a county map, an animated map of restrictions spreading away from data center hubs, case timelines, a state scatter plot with a toggle, an expiry calendar of moratoria and a sortable state table. Clean editorial look in white and teal, with a black-and-gold night mode; works in light and dark mode.">
+<meta name="description" content="Hundreds of U.S. towns paused new data centers in 2025 and 2026. Most pauses last about a year, and 176 of the 294 still in effect are set to end by June 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --f-body:"Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-data:"Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#000000; --surface:#0e0d09; --ink:#f4ecd6; --muted:#a99f86; --line:#2b2616; --land:#1b1810; --soft:#16140d;
+  --mor:#f2b705; --zone:#85CED1; --ban:#ff5a6a; --exp:#5e4b0e;
+  --op:#9d947c; --prop:#f4ecd6;
+  --b0:#4a3b0c; --b1:#8c6c10; --b2:#d1a114; --b3:#ffe27a;
+  --link:#f2b705; --focus:#f2b705; --accent:#f2b705; --ontag:#000000;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mono{font-family:var(--f-data)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap}
+.brand{font:700 14px var(--f-body);letter-spacing:-.01em;margin-right:auto}
+.bar nav{display:flex;gap:4px;flex-wrap:wrap}
+.bar nav a{font:500 13px var(--f-body);color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid transparent}
+.bar nav a:hover{color:var(--ink);border-color:var(--line)}
+.bar nav a.on{color:#000;background:var(--accent);border-color:var(--accent)}
+.progress{height:2px;background:transparent}
+.progress i{display:block;height:100%;width:0;background:var(--accent)}
+body{font-variant-numeric:tabular-nums}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+section.ch{padding:72px 0 8px;border-top:1px solid var(--line);margin-top:40px}
+.eyebrow{font:500 12px var(--f-data);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1{font-weight:900;font-size:clamp(34px,6vw,68px);line-height:1.02;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h2{font-weight:700;font-size:clamp(26px,3.6vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px;letter-spacing:-.005em}
+.dek{font-size:clamp(18px,2.1vw,22px);line-height:1.45;color:var(--muted);max-width:60ch;margin:18px 0 0}
+.lede{font-size:18px;line-height:1.55;max-width:62ch;margin:0 0 10px}
+p.copy{max-width:64ch;margin:0 0 12px}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:start}
+.cols.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+@media (max-width:900px){.cols,.cols.rev{grid-template-columns:minmax(0,1fr);gap:20px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.card h3{margin-bottom:2px}
+.card .sub{font-size:13.5px;color:var(--muted);margin:0 0 10px;max-width:70ch}
+.src{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.45}
+.stack{display:grid;gap:18px}
+.fig{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}
+.fig img{display:block;width:100%;height:auto}
+.figlink{display:inline-block;margin-top:8px;font:600 13px var(--f-body)}
+
+/* hero */
+.hero{padding:56px 0 24px}
+.herogrid{display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+.kpis{display:flex;gap:10px 34px;flex-wrap:wrap;margin-top:26px}
+.kpi b{display:block;font:700 clamp(30px,4.5vw,46px)/1 var(--f-data);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi.big b{color:var(--mor)}
+.scrollcue{margin-top:22px;font:500 12px var(--f-data);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* legend chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 12px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font:500 13px var(--f-body);cursor:pointer}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip i.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.chip.static{cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.legend .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+/* svg text */
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-data);fill:var(--muted);font-size:11.5px}
+svg .val{fill:var(--ink)}
+svg .tick{fill:var(--muted)}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .strong{fill:var(--ink);font-weight:500}
+.land{fill:var(--land)} .stl{fill:none;stroke:var(--surface);stroke-width:1}
+.county{stroke:var(--surface);stroke-width:.25}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.4;padding:7px 10px;border-radius:7px;max-width:260px}
+.tip b{font-weight:600}
+.tip .m{font-family:var(--f-data);opacity:.8}
+
+/* map controls */
+.player{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.playbtn{width:30px;height:30px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:11px var(--f-body);cursor:pointer;display:grid;place-items:center;padding:0}
+.playbtn:hover{background:var(--soft)}
+.player input[type=range]{flex:1;min-width:80px;accent-color:var(--ink)}
+.when{font:500 12.5px var(--f-data);white-space:nowrap;min-width:15ch;text-align:right}
+.readout{font-size:14px;margin:8px 0 0;color:var(--muted)}
+.readout b{color:var(--ink);font-family:var(--f-data);font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.tile b{display:block;font:500 28px/1.05 var(--f-data);letter-spacing:-.02em}
+.tile span{font-size:12.5px;color:var(--muted);display:block;margin-top:4px}
+.tile.hl b{color:var(--b2)}
+.arrowtile{display:flex;align-items:center;gap:10px}
+
+/* case files */
+.cases{display:grid;gap:0}
+.case{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1.1fr);gap:10px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.case:first-child{border-top:0}
+.case .where b{display:block;font-size:14.5px}
+.case .where>span,.case .what>span{font-size:12.5px;color:var(--muted)}
+.case .what b{display:block;font-size:14px;font-weight:600}
+.tag{display:inline-block;font:500 10.5px var(--f-data);letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;color:var(--ontag);margin-right:6px;vertical-align:1px}
+.tag.m{background:var(--mor)} .tag.z{background:var(--zone);color:#0b1b1d} .tag.b{background:var(--ban)}
+.track{position:relative;height:30px}
+.track .line{position:absolute;left:8px;right:8px;top:14px;height:2px;background:var(--line)}
+.track .seg{position:absolute;left:8px;top:14px;height:2px}
+.track .pd{position:absolute;top:7px;width:13px;height:13px;background:var(--prop);transform:rotate(45deg) scale(.8);border-radius:2px}
+.track .rd{position:absolute;top:8px;width:14px;height:14px;border-radius:50%;border:2px solid var(--surface)}
+.track .lab{position:absolute;top:-3px;font:500 11px var(--f-data);color:var(--muted);white-space:nowrap}
+@media (max-width:760px){.case{grid-template-columns:minmax(0,1fr)}}
+
+/* callouts */
+.callout{border-left:4px solid var(--ink);padding:4px 0 4px 16px;margin:18px 0;max-width:62ch}
+.callout b{font-size:19px;line-height:1.3;display:block;font-weight:700}
+.callout span{color:var(--muted);font-size:14px}
+.pill{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.pill button{font:500 13px var(--f-body);border:0;background:none;color:var(--muted);padding:7px 14px;cursor:pointer}
+.pill button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.pill button:focus-visible{outline-offset:-3px}
+.note{font-size:13px;color:var(--muted);max-width:66ch}
+.toggles{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+
+/* table */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 11.5px var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:3px;align-items:center}
+th button:hover{color:var(--ink)} th button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--ink)}
+td.n,th.n{text-align:right;font-family:var(--f-data);font-variant-numeric:tabular-nums}
+th.n button{justify-content:flex-end}
+.mix{display:flex;height:9px;min-width:140px;border-radius:2px;overflow:hidden;gap:2px}
+.mix i{display:block;height:100%}
+.morebtn{margin-top:12px;font:600 13px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+.morebtn:hover{background:var(--soft)}
+
+/* footer / methods */
+details.method{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:6px 18px}
+details.method summary{cursor:pointer;font-weight:700;padding:12px 0}
+details.method p,details.method li{font-size:14px;max-width:80ch}
+details.method h4{margin:16px 0 4px;font-size:14px}
+footer{margin:64px 0 0;padding:22px 0 56px;border-top:4px solid var(--ink);font-size:12.5px;color:var(--muted)}
+footer p{max-width:90ch;margin:0 0 8px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.cta a{font:600 14px var(--f-body);text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:8px}
+.cta a:hover{background:var(--soft)}
+.viewtable{margin-top:8px;font-size:13px}
+.viewtable summary{cursor:pointer;color:var(--muted)}
+.viewtable table{margin-top:8px;font-size:12.5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.loading{padding:60px 20px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="in">
+  <a class="brand" href="#top" style="text-decoration:none;color:inherit">Data center backlash</a>
+  <nav aria-label="Chapters">
+    <a href="#wave" data-ch="wave">1 Pauses</a>
+    <a href="#cliff" data-ch="cliff">2 When they end</a>
+    <a href="#fuse" data-ch="fuse">3 Why towns act</a>
+    <a href="#hubs" data-ch="hubs">4 Where</a>
+    <a href="#explore" data-ch="explore">5 Explore</a>
+  </nav></div><div class="progress"><i id="prog"></i></div></header>
+
+<main id="top">
+<div class="wrap">
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="herogrid">
+    <div>
+      <p class="eyebrow">Local government action &middot; data through November 2026</p>
+      <h1>Data center pauses are about to expire</h1>
+      <p class="dek">Since 2024, hundreds of U.S. towns have hit pause on new data centers, usually after a project was proposed nearby. Most of those pauses last about a year, so the first wave is running out. What towns do next is still open.</p>
+      <div class="kpis" id="kpis"></div>
+      <p class="note" style="margin-top:18px;max-width:62ch"><b>Quick definitions.</b> A <i>restriction</i> is any local rule that pauses, limits or bans data centers. A <i>moratorium</i> is a temporary pause. <i>Zoning and siting rules</i> are land-use rules about where data centers may be built.</p>
+    </div>
+    <div class="card" id="hero-card">
+      <h3>Local data center moratoria took off in 2026</h3>
+      <p class="sub">Local data center actions passed per year, by type. The total rose 458% from 2024 to 2025, then 455% again in 2026, and the year isn't over yet.</p>
+      <div id="trend" role="img" aria-label="Line chart of local data center restrictions passed per year, 2019 to 2026. The total stays at or below 12 a year through 2024, then rises to 67 in 2025 and 372 in 2026 through early November. Moratoria reach 336 in 2026, zoning and siting rules 24 and bans 12."></div>
+      <div class="chips" id="trend-legend"></div>
+      <p class="src">Source: <a href="https://www.datacenterpolicy.com/" target="_blank" rel="noopener">The Data Center Policy Database</a> (Bridges et al., 2026). 2026 is a partial year, through early November. One undated record excluded. Also built in <a href="https://datawrapper.dwcdn.net/eky1r/2/" target="_blank" rel="noopener">Datawrapper</a>.</p>
+    </div>
+  </div>
+  <p class="scrollcue">Scroll &darr; five short chapters</p>
+</section>
+
+<!-- CH 1 -->
+<section class="ch" id="wave" data-ch="wave">
+  <p class="eyebrow">Chapter 1 &middot; Pauses</p>
+  <h2>Most actions are temporary pauses, not bans</h2>
+  <div class="cols">
+    <div>
+      <p class="lede" id="wave-lede"></p>
+      <p class="copy" id="wave-copy"></p>
+      <p class="copy" id="wave-states"></p>
+      <div class="callout"><b id="wave-callout"></b><span>So the 2026 surge is mostly <i>time bought</i>, not permanent decisions. Chapter 2 asks what happens when the pauses run out.</span></div>
+    </div>
+    <div class="card">
+      <h3>Every local action, by type and state</h3>
+      <p class="sub">Each block is a state's count of local actions, grouped by type. Hover a block for the numbers.</p>
+      <div id="tmap" role="img" aria-label="Treemap of 469 local data center actions grouped by type, then by state. Moratoria are the largest group, led by Wisconsin, Michigan, North Carolina and Ohio. Zoning and siting rules are led by Virginia and Illinois. Bans are led by New Jersey."></div>
+      <p class="src">Source: Data Center Policy Database. 2026 runs through early November; one undated record excluded. Also built in <a href="https://public.flourish.studio/visualisation/31269103" target="_blank" rel="noopener">Flourish</a>.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:28px">
+    <h3>Now, where in the country</h3>
+    <p class="sub">The same actions on a county map. A shaded county has at least one action from a city, town, township or the county itself. Click a legend item to show only that kind.</p>
+    <div class="chips" id="map1-legend"></div>
+    <svg id="map1" style="max-width:900px;margin:0 auto" viewBox="0 0 975 610" role="img" aria-label="Map of U.S. counties with local data center restrictions"></svg>
+    <p class="src">A county is colored by its strongest action: ban, then a moratorium in effect, then an expired moratorium, then zoning rules only. Town actions are shown on their county. Source: Data Center Policy Database.</p>
+  </div>
+</section>
+
+<!-- CH 4 -->
+<section class="ch" id="cliff" data-ch="cliff">
+  <p class="eyebrow">Chapter 2 &middot; When they end</p>
+  <h2 id="cliff-h"></h2>
+  <div class="cols">
+    <div>
+      <p class="lede" id="cliff-lede"></p>
+      <p class="copy" id="cliff-copy"></p>
+      <div class="callout"><b>What happens next is the open question.</b><span>A pause can be extended, replaced by zoning rules, turned into a ban, or simply allowed to end. The database records when pauses start and end, not what comes next.</span></div>
+    </div>
+    <div class="card">
+      <h3>Moratoria still in effect, by the month they are scheduled to end</h3>
+      <p class="sub">Counts of moratoria whose listed end date falls in each month, from December 2026.</p>
+      <div id="cliffchart" role="img" aria-label="Column chart of the number of moratoria scheduled to expire each month"></div>
+      <details class="viewtable"><summary>View the data as a table</summary><div id="cliff-table"></div></details>
+      <p class="src">Source: Data Center Policy Database. As of the December 2, 2026 data refresh. Moratoria with no listed end date are not shown.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CH 3 -->
+<section class="ch" id="fuse" data-ch="fuse">
+  <p class="eyebrow">Chapter 3 &middot; Why towns act</p>
+  <h2>Why towns hit pause: a project was proposed</h2>
+  <p class="lede" id="fuse-lede"></p>
+  <p class="copy">This matters for what comes next. New projects keep being proposed, so towns whose pauses end may face the same choice again.</p>
+
+  <div class="cols" style="margin-top:22px">
+    <div class="stack">
+      <div class="tiles" id="tiles3"></div>
+      <p class="note">Why compare with 48%? Proposals are common, so even a random town often has one nearby by chance. To measure that, we ran the same test on 3,000 U.S. towns with 1,000+ residents, using the same dates. The extra 12 points (60% vs 48%) are the sign that towns are responding to proposals. The comparison is cautious: with random counties as the baseline, it would be about 30%.</p>
+    </div>
+    <div class="card">
+      <h3>Five restrictions, and the project that preceded each</h3>
+      <p class="sub">Diamond: a proposed data center is first recorded nearby. Dot: the restriction passes.</p>
+      <div class="cases" id="cases"></div>
+      <p class="src">Distances are from the town to the logged site. FracTracker began tracking in April 2024 and a proposal's date is when it was first logged, which can lag the public announcement.</p>
+    </div>
+  </div>
+
+  <div class="cols rev" style="margin-top:36px">
+    <div class="card">
+      <h3>Every state, two ways</h3>
+      <p class="sub">Each dot is a state. Higher means more local restrictions. Switch the sideways axis between running data centers and proposed projects, and see which one lines up better.</p>
+      <div class="toggles">
+        <div class="pill" role="group" aria-label="Horizontal axis">
+          <button type="button" data-mode="op" aria-pressed="true">Running data centers</button>
+          <button type="button" data-mode="pr" aria-pressed="false">Proposed projects</button>
+        </div>
+        <span class="readout" id="rho" style="margin:0"></span>
+      </div>
+      <p class="readout" id="scnote" style="margin:0 0 6px"></p>
+      <div id="scatter" role="img" aria-label="Scatter plot of states: restrictions against running data centers or proposed projects"></div>
+      <p class="src">Both axes use a stretched scale so small states are not squeezed into a corner by Virginia. Dashed line: overall trend. Match score: how closely the states line up in rank order.</p>
+    </div>
+    <div class="stack">
+      <div>
+        <p class="lede">Compare Kentucky and New York.</p>
+        <p class="copy">Each has 12 local restrictions and a similar number of proposed projects (18 and 21). But New York already has about seven times as many running data centers (15 vs 2). Switch to proposals and the two dots sit side by side.</p>
+        <p class="copy">It is not a perfect rule. Texas has 166 proposals and only 4 local restrictions. This data cannot say why.</p>
+      </div>
+      <p class="copy"><b>A stricter check.</b> Counting both at once, proposals still track restrictions, while the number of running data centers adds almost nothing. Details are in the methods note at the bottom of the page.</p>
+    </div>
+  </div>
+  <div class="callout"><b>Data center clusters still matter, but indirectly: they attract the proposals.</b><span>A pause can only stop what has not been built yet, so towns react to the next project.</span></div>
+</section>
+
+<!-- CH 2 -->
+<section class="ch" id="hubs" data-ch="hubs">
+  <p class="eyebrow">Chapter 4 &middot; Where</p>
+  <h2>The pauses are no longer only in data center towns</h2>
+  <div class="cols rev">
+    <div class="card">
+      <h3>Restrictions, by distance to the nearest running data center</h3>
+      <p class="sub">Pale circles mark 25 miles around every data center that is already running, so big clusters show up as dark patches. Press play, or drag the slider, to watch restrictions appear over time.</p>
+      <div class="legend" id="map2-legend"></div>
+      <svg id="map2" viewBox="0 0 975 610" role="img" aria-label="Map showing local restrictions over time against the 25-mile zones around operating data centers"></svg>
+      <div class="player">
+        <button class="playbtn" id="play2" aria-label="Play">&#9654;</button>
+        <input type="range" id="slider2" min="0" value="0" aria-label="Show restrictions through this month">
+        <span class="when" id="when2"></span>
+      </div>
+      <p class="readout" id="read2"></p>
+      <p class="src">Sources: <a href="https://www.fractracker.org/data-centers/" target="_blank" rel="noopener">FracTracker Alliance</a> (running data centers); Data Center Policy Database (restrictions). Straight-line miles. County comparison: distance from the center of each of 3,108 lower-48 counties (land-weighted, so it leans rural). FracTracker lists no running data centers in Florida, Kansas or Utah and one in Michigan, so distances there are overstated.</p>
+    </div>
+    <div class="stack">
+      <div>
+        <p class="lede">Before 2025, only 25 restrictions have a known date and location. Most were zoning rules in Virginia, North Carolina and Illinois, and about half (13 of 25) were within 25 miles of a data center that was already running. A typical U.S. county is that close only 14% of the time.</p>
+        <p class="copy">Then the pattern spread out. In 2026 the typical restriction was 52 miles from the nearest running data center, and over half were 50 or more miles away. For comparison, a typical U.S. county is about 68 miles from one. So by 2026 restrictions look more like the country at large than like the first data center towns, though they are still more likely than a typical county to be near one (26% within 25 miles, against 14%).</p>
+      </div>
+      <div class="tiles" id="tiles2"></div>
+      <div class="card">
+        <h3>Restrictions passed per quarter</h3>
+        <p class="sub">Stacked by distance to the nearest running data center. Numbers on top are quarterly totals. &ldquo;Pre-25&rdquo; is everything before 2025; the last column is October to early November 2026.</p>
+        <div id="qchart" role="img" aria-label="Stacked column chart of restrictions per quarter by distance to the nearest operating data center"></div>
+        <div class="legend" id="q-legend"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CH 5 -->
+<section class="ch" id="explore" data-ch="explore">
+  <p class="eyebrow">Chapter 5 &middot; Explore</p>
+  <h2>Where your state stands</h2>
+  <div class="card">
+    <h3>By state</h3>
+    <p class="sub">Click a column heading to sort. Bars split each state's restrictions into moratoria, zoning rules and bans.</p>
+    <div class="tbl"><table id="stbl"><thead></thead><tbody></tbody></table></div>
+    <button type="button" class="morebtn" id="stmore">Show all states</button>
+    <p class="src">Running and proposed data center counts: FracTracker Alliance (its list of running sites is still being filled in, so it undercounts). Restrictions: Data Center Policy Database.</p>
+  </div>
+  </section>
+
+<section style="margin-top:56px">
+  <details class="method">
+    <summary>How this was measured, and what it cannot tell you</summary>
+    <h4>Restrictions</h4>
+    <p>469 local policies with status Passed or Signed/Enacted from the Data Center Policy Database, in 338 counties and 46 states. For distance work they are collapsed to 432 places and located at the town that passed them (196) or the county center (236). One policy has no date. A Laurens County moratorium filed under Alabama is in South Carolina and is counted there.</p>
+    <h4>Data centers</h4>
+    <p>536 operating sites and 1,197 proposed, approved, suspended, expanding or cancelled projects from FracTracker Alliance. FracTracker says its list is still being filled in. It shows no operating sites in Florida, Kansas or Utah and one in Michigan, so restrictions there look farther from data centers than they are. A proposal's date is when FracTracker first logged it (tracking began April 2024), which makes the &ldquo;proposal first&rdquo; test conservative.</p>
+    <h4>Distance, hubs and the baseline</h4>
+    <p>Straight-line miles to the nearest operating site, in four bands. A hub is a group of operating sites chained together so each is within 25 miles of another. The random-town baseline uses 3,000 U.S. places with 1,000+ residents (GeoNames, CC BY 4.0) given the same dates as the restrictions. As a check, using the center of every lower-48 county as the baseline gives about 29% (random county, random date) or 32% (random county in the same state). The county comparison for distance uses the same county centers: the typical county is 68 miles from a running data center, and 14% are within 25 miles. <b>These county comparisons were calculated for this page and do not come from the Data Center Policy Database or FracTracker.</b> Method: take the geometric center of each of 3,108 lower-48 counties, measure straight-line miles to the nearest running data center (or to proposals logged before a given date), and compare with the restrictions measured the same way. County centers are land-weighted, so the baseline leans rural, and a restriction placed at a county center is measured the same way as the baseline.</p>
+    <h4>The statistics</h4>
+    <p>Across 50 states, restrictions are regressed on log<sub>2</sub>(1 + operating) and log<sub>2</sub>(1 + proposed) with a negative binomial model. Each doubling of proposals goes with 63% more restrictions (likely range 30% to 103%); each doubling of operating sites with a 1% change (range &minus;18% to +20%). The result holds without Virginia and Texas. These are associations among 50 states, not proof of cause. Proposals may also be logged more carefully where residents are already organizing, so part of the link could be a record-keeping effect. FracTracker's undercount of running data centers (zero in Florida, Kansas and Utah) also makes running data centers look less important than they may be.</p>
+    <h4>Moratorium end dates</h4>
+    <p>A moratorium counts as expired when its listed end date is before December 2, 2026, the date of the last data refresh. Listed end dates are the dates as passed; extensions may not be reflected.</p>
+  </details>
+</section>
+
+<footer>
+  <p><b>Sources.</b> Local restrictions: <a href="https://www.datacenterpolicy.com/" target="_blank" rel="noopener">The Data Center Policy Database</a> (Bridges, Gould, Coelho Herrera, Scoresone and Hauger, 2026, <a href="https://doi.org/10.17613/PVSTG-4A775" target="_blank" rel="noopener">doi.org/10.17613/PVSTG-4A775</a>); most recent record November 17, 2026. Data centers: <a href="https://www.fractracker.org/data-centers/" target="_blank" rel="noopener">FracTracker Alliance</a> (2026); most recent record October 27, 2026. Town locations: GeoNames. Maps: U.S. Census boundaries via us-atlas.</p>
+  <p>Data last refreshed December 2, 2026. The database summarizes public records and does not guarantee accuracy or completeness.</p>
+</footer>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+(async function(){
+"use strict";
+const [story,ctopo,stopo]=await Promise.all(["story.json","counties.json","states.json"].map(f=>fetch(f).then(r=>r.json())));
+const S=story, C=S.counts;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=s=>document.querySelector(s);
+const V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=d3.format(","), pct=v=>Math.round(v*100)+"%";
+const TY={m:{n:"Moratorium",v:"--mor"},z:{n:"Zoning & siting rules",v:"--zone"},b:{n:"Ban",v:"--ban"}};
+const BANDS=["Under 25 mi","25 to 50 mi","50 to 100 mi","100+ mi"], BV=["--b0","--b1","--b2","--b3"];
+const MO=d=>new Date(d+"T00:00:00").toLocaleDateString("en-US",{month:"short",year:"numeric"});
+const draws=[]; const reg=fn=>{draws.push(fn);fn();};
+
+/* tooltip */
+const tip=document.createElement("div");tip.className="tip";tip.hidden=true;document.body.appendChild(tip);
+function showTip(e,html){tip.innerHTML=html;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=Math.max(6,x)+"px";tip.style.top=Math.max(6,y)+"px";}
+const hideTip=()=>{tip.hidden=true;};
+addEventListener("scroll",hideTip,{passive:true});
+
+/* in-view trigger */
+function onView(el,fn,th=.35){ if(reduce){fn();return;} const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fn();}},{threshold:th}); io.observe(el); }
+
+/* top bar: progress + chapter highlight */
+const prog=$("#prog");
+addEventListener("scroll",()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";},{passive:true});
+{const links=[...document.querySelectorAll(".bar nav a")];
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle("on",a.dataset.ch===e.target.dataset.ch));}});},{rootMargin:"-40% 0px -55% 0px"});
+ document.querySelectorAll("section.ch").forEach(s=>io.observe(s));}
+
+/* ================= derived numbers ================= */
+const Y=Object.fromEntries(S.years.map(y=>[y.y,y.m+y.z+y.b]));
+const g25=(Y[2025]-Y[2024])/Y[2024], g26=(Y[2026]-Y[2025])/Y[2025];
+const rest=S.rest.filter(r=>r.d);
+const pre25=rest.filter(r=>r.d<"2025-01-01"), y26=rest.filter(r=>r.d>="2026-01-01");
+const med=a=>d3.median(a,r=>r.dop);
+const medPre=med(pre25), med26=med(y26);
+const far26=y26.filter(r=>r.b>=2).length, in26=y26.filter(r=>r.b===0).length;
+const ex=S.expiry, bm=ex.byMonth, months=Object.keys(bm).sort();
+const cum=k=>d3.sum(months.filter(m=>m<=k),m=>bm[m]);
+const thru2706=cum("2027-06"), thru2712=cum("2027-12");
+
+/* KPIs + text that depends on numbers */
+$("#kpis").innerHTML=[[Y[2024],"restrictions in 2024",""],[Y[2025],"in 2025","+"+Math.round(g25*100)+"%"],[Y[2026],"in 2026, so far","+"+Math.round(g26*100)+"%"]].map(([n,l,g],i)=>`<div class="kpi ${i==2?"big":""}"><b>${n}</b><span>${l}${g?` <span class="mono">(${g})</span>`:""}</span></div>`).join("");
+$("#wave-lede").textContent=`${C.m} of the ${C.all} local actions on record are moratoria (temporary pauses). Only ${C.b} are outright bans.`;
+$("#wave-copy").textContent=`During a moratorium, a town stops taking data center applications while it writes new rules. A typical one lasts about ${Math.round(ex.medMonths)} months, and ${pct(ex.share12)} last about a year or less. Another ${C.z} actions are zoning or siting rules. Before 2025 they were nearly the only tool towns used.`;
+const topOf=k=>S.states.slice().sort((a,b)=>b[k]-a[k]).filter(d=>d[k]>0);
+const nm=(k,n)=>topOf(k).slice(0,n).map(d=>d.name);
+$("#wave-states").textContent=`${nm("m",4).join(", ").replace(/, ([^,]*)$/,", and $1")} have the most moratoria. ${topOf("z")[0].name} (${topOf("z")[0].z}) and ${topOf("z")[1].name} (${topOf("z")[1].z}) have the most zoning rules. Bans are rare, and ${topOf("b")[0].name} has the most (${topOf("b")[0].b}).`;
+$("#wave-callout").textContent=`${ex.inForce} of the ${C.m} moratoria are still in effect, across ${C.states} states.`;
+$("#fuse-lede").innerHTML=`Take every restriction passed since mid-2024. For each one, ask: did a company propose a data center within 25 miles <i>before</i> the town acted? For <b>${pct(S.stats.pre)}</b> of them, the answer is yes. A town picked at random would get a yes only <b>${pct(S.stats.nullpre)}</b> of the time. Towns usually acted about <b>${Math.round(S.stats.lag/30.4)} months</b> after the proposal appeared.`;
+$("#cliff-h").textContent=`${thru2706} of ${ex.inForce} pauses are set to end by the close of June 2027`;
+$("#cliff-lede").textContent=`The 2026 surge is made of short pauses, so the calendar matters. ${thru2706} pauses (${pct(thru2706/ex.inForce)} of those still in effect) end on or before June 30, 2027. By the end of 2027, that is ${thru2712} (${pct(thru2712/ex.inForce)}).`;
+$("#cliff-copy").textContent=`${ex.noEnd} pauses in effect list no end date, and ${ex.expired} have already ended. Among pauses with an end date, the busiest month is ${MO(months.reduce((a,b)=>bm[b]>bm[a]?b:a)+"-01")} with ${d3.max(Object.values(bm))} scheduled endings.`;
+
+/* ================= HERO CHART ================= */
+/* ================= MAP 1: county choropleth ================= */
+const counties=topojson.feature(ctopo,ctopo.objects.counties).features;
+const stateName={}; ctopo.objects.states.geometries.forEach(g=>stateName[g.id]=g.properties.name);
+const geo=d3.geoPath();
+const CAT={b:{n:"Ban",v:"--ban"},m:{n:"Moratorium in effect",v:"--mor"},e:{n:"Moratorium expired",v:"--exp"},z:{n:"Zoning & siting rules only",v:"--zone"}};
+let m1filter=null;
+const catCount={}; Object.values(S.counties).forEach(c=>catCount[c.c]=(catCount[c.c]||0)+1);
+$("#map1-legend").innerHTML=["b","m","e","z"].map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="true"><i class="sw" style="background:var(${CAT[k].v})"></i>${CAT[k].n} <span class="mono" style="color:var(--muted)">${catCount[k]||0}</span></button>`).join("");
+const svg1=d3.select("#map1");
+const cp=svg1.append("g").selectAll("path").data(counties).join("path").attr("d",geo).attr("class","county");
+svg1.append("path").attr("class","stl").attr("d",geo(topojson.mesh(ctopo,ctopo.objects.states,(a,b)=>a!==b)));
+svg1.append("path").attr("class","stl").style("stroke",V("--muted")).style("stroke-width",.5).attr("d",geo(topojson.mesh(ctopo,ctopo.objects.states,(a,b)=>a===b)));
+function paint1(){
+  cp.attr("fill",d=>{const c=S.counties[d.id];return c?V(CAT[c.c].v):V("--land");}).attr("fill-opacity",d=>{const c=S.counties[d.id];return !c?1:(m1filter&&m1filter!==c.c?.12:1);}).style("cursor",d=>S.counties[d.id]?"pointer":"default");
+  document.querySelectorAll("#map1-legend .chip").forEach(b=>b.setAttribute("aria-pressed",String(!m1filter||b.dataset.k===m1filter)));
+}
+cp.on("mousemove",(e,d)=>{const c=S.counties[d.id]; if(!c){hideTip();return;}
+  const lines=c.p.map(p=>`${TY[p[0]].n}${p[1]?" · "+esc(p[1].split(",")[0]):""}${p[2]?" · "+esc(MO(p[2])):""}`).join("<br>");
+  showTip(e,`<b>${esc(d.properties.name)}, ${esc(stateName[d.id.slice(0,2)]||"")}</b><br><span class="m">${c.n} polic${c.n>1?"ies":"y"} · ${CAT[c.c].n}</span><br>${lines}${c.n>3?"<br>…":""}`);}).on("mouseleave",hideTip);
+document.querySelectorAll("#map1-legend .chip").forEach(b=>b.onclick=()=>{m1filter=m1filter===b.dataset.k?null:b.dataset.k;paint1();});
+reg(paint1);
+
+/* ================= MAP 2: fan-out ================= */
+const proj=d3.geoAlbersUsa().scale(1300).translate([487.5,305]), MIPX=1300/3958.8;
+const P=d=>proj([d.lon,d.lat]);
+const svg2=d3.select("#map2");
+svg2.append("path").attr("class","land").attr("d",geo(topojson.feature(stopo,stopo.objects.nation)));
+svg2.append("path").attr("class","stl").style("stroke",V("--bg")).attr("d",geo(topojson.mesh(stopo,stopo.objects.states,(a,b)=>a!==b)));
+const gHalo=svg2.append("g"), gDots=svg2.append("g"), gLbl=svg2.append("g");
+const opPts=S.op.map(([lat,lon])=>proj([lon,lat])).filter(Boolean);
+gHalo.selectAll("circle").data(opPts).join("circle").attr("cx",d=>d[0]).attr("cy",d=>d[1]).attr("r",25*MIPX).attr("fill","var(--ink)").attr("opacity",.085);
+const hubShow=S.hubs.slice(0,4);
+gLbl.selectAll("text").data(hubShow).join("text").attr("x",d=>P(d)[0]+(/Northern|Philadelphia/.test(d.label)?-11:10)).attr("text-anchor",d=>/Northern|Philadelphia/.test(d.label)?"end":"start").attr("y",d=>P(d)[1]+(d.label.startsWith("Atlanta")?18:d.label.startsWith("Northern")?16:-9)).style("font-family","var(--f-body)").style("font-weight",600).style("font-size","12px").style("fill","var(--ink)").style("paint-order","stroke").style("stroke","var(--surface)").style("stroke-width","3px").text(d=>`${d.label.replace(/, [A-Z]{2}$/,"")} (${d.n} sites)`);
+const frames=["pre"].concat(d3.range(23).map(i=>{const y=2025+Math.floor(i/12),m=i%12+1;return `${y}-${String(m).padStart(2,"0")}`;}));
+const endOf=k=>k==="pre"?"2024-12-31":k+"-31";
+const lab2=k=>k==="pre"?"Before 2025":"Through "+MO(k+"-01");
+$("#map2-legend").innerHTML=BANDS.map((b,i)=>`<span><i class="dot" style="background:var(${BV[i]});border:1px solid var(--surface)"></i>${b}</span>`).join("")+`<span><i class="dot" style="width:14px;height:14px;background:var(--ink);opacity:.15"></i>25-mile zone around a running data center</span>`;
+const QS=S.quarters.slice();
+const inQ=(r,q)=>{ if(q==="Before 2025") return r.d<"2025-01-01"; const [yy,Q]=q.split(" Q"); return r.d.slice(0,4)===yy && Math.ceil(+r.d.slice(5,7)/3)===+Q; };
+let curFrame=frames.length-1;
+function paint2(i,animate){
+  curFrame=i; const k=frames[i], end=endOf(k);
+  const shown=rest.filter(r=>r.d<=end).sort((a,b)=>a.b-b.b);
+  const sel=gDots.selectAll("circle").data(shown,d=>d.loc+d.st);
+  sel.exit().remove();
+  sel.enter().append("circle").attr("cx",d=>P(d)[0]).attr("cy",d=>P(d)[1]).attr("stroke",V("--surface")).attr("stroke-width",.8)
+    .attr("r",animate&&!reduce?0:4.2).attr("fill",d=>V(BV[d.b]))
+    .on("mousemove",(e,d)=>showTip(e,`<b>${esc(d.loc)}, ${esc(d.st)}</b><br>${TY[d.t].n} · ${esc(MO(d.d))}<br><span class="m">${Math.round(d.dop)} mi from the nearest running data center</span>`)).on("mouseleave",hideTip)
+    .call(e=>animate&&!reduce?e.transition().duration(380).attr("r",4.2):e);
+  gDots.selectAll("circle").attr("fill",d=>V(BV[d.b])).attr("stroke",V("--surface"));
+  gDots.selectAll("circle").sort((a,b)=>a.b-b.b);
+  $("#when2").textContent=lab2(k);
+  const n=shown.length, inz=shown.filter(r=>r.b===0).length, far=shown.filter(r=>r.b>=2).length;
+  $("#read2").innerHTML=`<b>${n}</b> restrictions so far · <b>${n?pct(inz/n):"0%"}</b> near a data center cluster · <b>${far}</b> are 50+ miles from any running data center`;
+  drawQ(i);
+}
+reg(()=>paint2(curFrame,false));
+const sl=$("#slider2"); sl.max=frames.length-1; sl.value=frames.length-1;
+let timer=null; const pb=$("#play2");
+const stop=()=>{clearInterval(timer);timer=null;pb.innerHTML="&#9654;";pb.setAttribute("aria-label","Play");};
+const play=()=>{ if(timer){stop();return;} if(+sl.value>=frames.length-1) sl.value=0; paint2(+sl.value,true); pb.innerHTML="&#10074;&#10074;";pb.setAttribute("aria-label","Pause");
+  timer=setInterval(()=>{ if(+sl.value>=frames.length-1){stop();return;} sl.value=+sl.value+1; paint2(+sl.value,true); },reduce?250:620); };
+pb.onclick=play; sl.oninput=()=>{stop();paint2(+sl.value,false);};
+onView($("#map2"),()=>{ if(!reduce){ sl.value=0; paint2(0,false); setTimeout(play,500);} },.5);
+
+$("#tiles2").innerHTML=`<div class="tile"><b>${Math.round(medPre)} mi</b><span>typical distance to the nearest running data center, for restrictions passed before 2025 (${pre25.length})</span></div><div class="tile hl"><b>${Math.round(med26)} mi</b><span>typical distance in 2026 (${y26.length} restrictions)</span></div><div class="tile"><b>${in26} of ${y26.length}</b><span>2026 restrictions within 25 miles of a data center cluster (${pct(in26/y26.length)})</span></div><div class="tile hl"><b>${far26} of ${y26.length}</b><span>2026 restrictions 50 or more miles from any running data center (${pct(far26/y26.length)})</span></div>`;
+$("#q-legend").innerHTML=BANDS.map((b,i)=>`<span><i class="sw" style="background:var(${BV[i]})"></i>${b}</span>`).join("");
+
+/* quarterly chart (follows the map's date) */
+function drawQ(i){
+  const el=$("#qchart"); el.innerHTML=""; const W=el.clientWidth||420,H=250,m={t:20,r:4,b:44,l:30};
+  const end=endOf(frames[i??curFrame]);
+  const data=QS.map(q=>({q:q.q,b:[0,1,2,3].map(b=>rest.filter(r=>r.b===b&&inQ(r,q.q)&&r.d<=end).length)}));
+  const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  const x=d3.scaleBand(data.map(d=>d.q),[m.l,W-m.r]).padding(.3), y=d3.scaleLinear([0,160],[H-m.b,m.t]);
+  y.ticks(4).forEach(t=>{svg.append("line").attr("class","grid").attr("x1",m.l).attr("x2",W-m.r).attr("y1",y(t)).attr("y2",y(t));svg.append("text").attr("class","tick").attr("x",m.l-5).attr("y",y(t)+4).attr("text-anchor","end").text(t);});
+  data.forEach(d=>{let acc=0;d.b.forEach((v,b)=>{if(!v)return;svg.append("rect").attr("x",x(d.q)).attr("width",x.bandwidth()).attr("y",y(acc+v)).attr("height",y(acc)-y(acc+v)).attr("fill",V(BV[b])).attr("stroke",V("--surface")).attr("stroke-width",1.5).attr("rx",1.5)
+      .on("mousemove",e=>showTip(e,`<b>${d.q}</b><br>${v} of ${d3.sum(d.b)} restrictions<br><span class="m">${BANDS[b]} from a running data center</span>`)).on("mouseleave",hideTip);acc+=v;});
+    const t=d3.sum(d.b); if(t) svg.append("text").attr("class","val").attr("x",x(d.q)+x.bandwidth()/2).attr("y",y(t)-5).attr("text-anchor","middle").style("font-size","11px").text(t);
+    svg.append("text").attr("class","tick").attr("x",x(d.q)+x.bandwidth()/2).attr("y",H-m.b+15).attr("text-anchor","middle").text(d.q==="Before 2025"?"Pre-25":"Q"+d.q.slice(-1));});
+  const q25=QS.filter(q=>q.q.startsWith("2025")).map(q=>q.q), q26=QS.filter(q=>q.q.startsWith("2026")).map(q=>q.q);
+  svg.append("text").attr("class","tick").attr("x",(x(q25[0])+x(q25.at(-1))+x.bandwidth())/2).attr("y",H-8).attr("text-anchor","middle").text("2025");
+  svg.append("text").attr("class","tick").attr("x",(x(q26[0])+x(q26.at(-1))+x.bandwidth())/2).attr("y",H-8).attr("text-anchor","middle").text("2026");
+}
+addEventListener("resize",()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{draws.forEach(f=>f());},180);});
+
+/* ================= CASE FILES ================= */
+const caseNames=["Lordstown","Millville","Port Washington","Miami County","Wixom"];
+const cases=caseNames.map(n=>S.cases.find(c=>c.loc.startsWith(n))).filter(Boolean);
+$("#cases").innerHTML=cases.map(c=>{const pctL=Math.min(100,c.lag/12*100);
+  return `<div class="case"><div class="where"><b>${esc(c.loc.split(",")[0])}, ${esc(c.st)}</b><span><span class="tag ${c.t}">${TY[c.t].n.split(" ")[0]}</span>${esc(MO(c.d))}</span></div>
+  <div class="track" aria-label="Proposal logged, then restriction ${Math.round(c.lag)} months later"><div class="line"></div><div class="seg" style="width:calc((100% - 16px)*${pctL/100});background:var(${TY[c.t].v})"></div><div class="pd" style="left:2px" title="Project first logged"></div><div class="rd" style="left:calc(8px + (100% - 16px)*${pctL/100} - 7px);background:var(${TY[c.t].v})"></div><div class="lab" style="left:calc(8px + (100% - 16px)*${Math.max(.18,pctL/200)/1} - 20px)">${Math.round(c.lag)} months later</div></div>
+  <div class="what"><b>${esc(c.pn)}</b><span>${c.dpr.toFixed(1)} mi away</span></div></div>`;}).join("");
+$("#tiles3").innerHTML=`<div class="tile hl"><b>${pct(S.stats.pre)}</b><span>of restrictions came after a data center was proposed within 25 miles</span></div><div class="tile"><b>${pct(S.stats.nullpre)}</b><span>for randomly picked towns, on the same dates</span></div><div class="tile"><b>${Math.round(S.stats.lag/30.4)} months</b><span>typical wait from proposal to restriction</span></div><div class="tile"><b>${S.stats.nwin}</b><span>restrictions tested (all those passed since mid-2024)</span></div>`;
+
+/* ================= SCATTER ================= */
+let mode="op";
+const hiSet=new Set(["VA","TX","KY","NY","KS","WI","OH","TN","GA","IL","WA","PA","AZ"]);
+function fit(key){const lx=S.states.map(d=>Math.log1p(d[key])), ly=S.states.map(d=>Math.log1p(d.r)), mx=d3.mean(lx), my=d3.mean(ly);const b=d3.sum(lx,(v,i)=>(v-mx)*(ly[i]-my))/d3.sum(lx,v=>(v-mx)**2);return {a:my-b*mx,b};}
+let sc=null;
+function drawScatter(animate){
+  const el=$("#scatter"); const W=el.clientWidth||520,H=Math.round(Math.min(480,Math.max(340,W*.82))),m={t:12,r:14,b:48,l:40};
+  const first=!sc||sc.W!==W;
+  if(first){ el.innerHTML=""; const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+    const x=d3.scaleSymlog().constant(1).domain([0,300]).range([m.l,W-m.r]), y=d3.scaleSymlog().constant(1).domain([0,40]).range([H-m.b,m.t]);
+    [0,1,3,10,30,100,300].forEach(v=>{svg.append("line").attr("class","grid").attr("x1",x(v)).attr("x2",x(v)).attr("y1",m.t).attr("y2",H-m.b);svg.append("text").attr("class","tick").attr("x",x(v)).attr("y",H-m.b+15).attr("text-anchor","middle").text(v);});
+    [0,1,3,10,30].forEach(v=>{svg.append("line").attr("class","grid").attr("x1",m.l).attr("x2",W-m.r).attr("y1",y(v)).attr("y2",y(v));svg.append("text").attr("class","tick").attr("x",m.l-6).attr("y",y(v)+4).attr("text-anchor","end").text(v);});
+    svg.append("text").attr("id","xlab").attr("x",(m.l+W-m.r)/2).attr("y",H-8).attr("text-anchor","middle").style("fill","var(--ink)").style("font-family","var(--f-body)").style("font-size","12.5px");
+    svg.append("text").attr("transform",`translate(12,${(m.t+H-m.b)/2}) rotate(-90)`).attr("text-anchor","middle").style("fill","var(--ink)").style("font-family","var(--f-body)").style("font-size","12.5px").text("Local restrictions passed");
+    const line=svg.append("path").attr("fill","none").attr("stroke",V("--ink")).attr("stroke-width",1.6).attr("stroke-dasharray","5 4").attr("opacity",.6);
+    const dots=svg.append("g").selectAll("circle").data(S.states).join("circle").attr("r",5).attr("stroke",V("--surface")).attr("stroke-width",1).attr("fill-opacity",.88).attr("tabindex",0)
+      .on("mousemove",(e,d)=>showTip(e,`<b>${esc(d.name)}</b><br>${d.r} restrictions<br><span class="m">${d.op} running · ${d.pr} proposed</span>`)).on("mouseleave",hideTip);
+    const lbls=svg.append("g").selectAll("text").data(S.states.filter(d=>hiSet.has(d.s))).join("text").style("font-family","var(--f-body)").style("font-size","11.5px").style("font-weight",600).style("fill","var(--ink)").style("paint-order","stroke").style("stroke","var(--surface)").style("stroke-width","3px").style("pointer-events","none");
+    sc={W,H,m,x,y,svg,line,dots,lbls};
+  }
+  const {x,y,line,dots,lbls,svg}=sc, key=mode, f=fit(key);
+  const t=d=>animate&&!reduce?d.transition().duration(750).ease(d3.easeCubicInOut):d;
+  const col=V(key==="op"?"--op":"--prop");
+  t(dots).attr("cx",d=>x(d[key])).attr("cy",d=>y(d.r)).attr("fill",col);
+  const xs=d3.range(0,1.0001,.04).map(u=>Math.expm1(u*Math.log1p(300)));
+  t(line).attr("d",d3.line()(xs.map(v=>[x(v),y(Math.min(40,Math.expm1(f.a+f.b*Math.log1p(v))))])));
+  const lblText=d=>d.s;
+  lbls.text(lblText); t(lbls).attr("x",d=>x(d[key])+8).attr("y",d=>y(d.r)+4);
+  svg.select("#xlab").text(key==="op"?"Running data centers in the state (FracTracker)":"Proposed projects in the state (FracTracker)");
+  const rho=key==="op"?S.stats.rho_op:S.stats.rho_pr;
+  $("#rho").innerHTML=`Match score: <b>${rho.toFixed(2)}</b> (1 = perfect, 0 = none)`;
+  $("#scnote").innerHTML=key==="op"?"<b>Kentucky and New York:</b> 2 vs 15 running data centers, yet 12 restrictions each.":"<b>Kentucky and New York:</b> 18 and 21 proposals, and 12 restrictions each.";
+}
+reg(()=>drawScatter(false));
+document.querySelectorAll(".pill button").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll(".pill button").forEach(o=>o.setAttribute("aria-pressed",String(o===b)));drawScatter(true);});
+
+/* ================= FOREST ================= */
+const FP=[{k:"Proposed projects",c:"--prop",alone:1.616,e:1.627,lo:1.305,hi:2.029,pAlone:"p < 0.001",p:"p < 0.001"},
+          {k:"Operating data centers",c:"--op",alone:1.280,e:0.990,lo:0.820,hi:1.195,pAlone:"p = 0.004",p:"p = 0.92"}];
+const pc=v=>(v>=1?"+":"\u2212")+Math.abs(Math.round((v-1)*100))+"%";
+
+
+/* ================= EXPIRY CHART ================= */
+const mlist=d3.range(25).map(i=>{const d=new Date(2026,11+i,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");});
+const later=d3.sum(months.filter(m=>m>"2028-12"),m=>bm[m]);
+const bars=mlist.map(k=>({k,n:bm[k]||0})).concat([{k:"later",n:later}]);
+$("#cliff-table").innerHTML=`<table><thead><tr><th>Month</th><th class="n">Moratoria ending</th></tr></thead><tbody>${bars.map(b=>`<tr><td>${b.k==="later"?"2029 or later":MO(b.k+"-01")}</td><td class="n">${b.n}</td></tr>`).join("")}</tbody></table>`;
+function drawCliff(){
+  const el=$("#cliffchart"); el.innerHTML=""; const W=el.clientWidth||560,H=Math.round(Math.min(400,Math.max(290,W*.62))),m={t:62,r:6,b:46,l:30};
+  const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  const x=d3.scaleBand(bars.map(b=>b.k),[m.l,W-m.r]).padding(.22), y=d3.scaleLinear([0,40],[H-m.b,m.t]);
+  y.ticks(4).forEach(t=>{svg.append("line").attr("class","grid").attr("x1",m.l).attr("x2",W-m.r).attr("y1",y(t)).attr("y2",y(t));svg.append("text").attr("class","tick").attr("x",m.l-5).attr("y",y(t)+4).attr("text-anchor","end").text(t);});
+  const inFirst=k=>k!=="later"&&k<="2027-06";
+  svg.append("g").selectAll("rect").data(bars).join("rect").attr("x",b=>x(b.k)).attr("width",x.bandwidth()).attr("y",b=>y(b.n)).attr("height",b=>y(0)-y(b.n)).attr("fill",V("--mor")).attr("fill-opacity",b=>inFirst(b.k)?1:.42).attr("rx",2)
+    .on("mousemove",(e,b)=>showTip(e,`<b>${b.k==="later"?"2029 or later":MO(b.k+"-01")}</b><br>${b.n} moratoria scheduled to end`)).on("mouseleave",hideTip);
+  const narrow=W<520;
+  bars.forEach(b=>{if(b.n>=(narrow?30:20))svg.append("text").attr("class","val").attr("x",x(b.k)+x.bandwidth()/2).attr("y",y(b.n)-4).attr("text-anchor","middle").style("font-size","10.5px").text(b.n);});
+  // axis labels: show every 3rd month
+  bars.forEach((b,i)=>{ if(b.k==="later"){svg.append("text").attr("class","tick").attr("x",x(b.k)+x.bandwidth()/2).attr("y",H-m.b+14).attr("text-anchor","middle").style("font-size","10px").text("2029+");return;}
+    if(i%3===0&&i<24){const d=new Date(b.k+"-01T00:00:00");svg.append("text").attr("class","tick").attr("x",x(b.k)+x.bandwidth()/2).attr("y",H-m.b+14).attr("text-anchor","middle").style("font-size","10.5px").text(d.toLocaleDateString("en-US",{month:"short"}));
+      if(d.getMonth()===0||i===0)svg.append("text").attr("class","tick").attr("x",x(b.k)+x.bandwidth()/2).attr("y",H-m.b+28).attr("text-anchor","middle").style("font-size","10.5px").text(d.getFullYear());}});
+  // bracket for first seven months
+  const x0=x("2026-12"), x1=x("2027-06")+x.bandwidth();
+  svg.append("path").attr("d",`M${x0},${m.t-18} v-6 H${x1} v6`).attr("fill","none").attr("stroke",V("--ink")).attr("stroke-width",1.4);
+  const bx=narrow?x0:(x0+x1)/2, ba=narrow?"start":"middle";
+  svg.append("text").attr("x",bx).attr("y",m.t-32).attr("text-anchor",ba).style("fill","var(--ink)").style("font-family","var(--f-body)").style("font-weight",700).style("font-size","13px").text(`${thru2706} end by June 30, 2027`);
+  svg.append("text").attr("x",bx).attr("y",m.t-47).attr("text-anchor",ba).style("font-size","10.5px").text(`${pct(thru2706/ex.inForce)} of the ${ex.inForce} in force`);
+  const x2=x("2027-12")+x.bandwidth()+(x.step()-x.bandwidth())/2;
+  svg.append("line").attr("x1",x2).attr("x2",x2).attr("y1",y(34)).attr("y2",y(0)).attr("stroke",V("--ink")).attr("stroke-dasharray","3 3").attr("opacity",.7);
+  svg.append("text").attr("x",x2+6).attr("y",y(34)+4).style("font-size","11px").style("fill","var(--ink)").style("font-weight",500).text(`${thru2712} end by`);
+  svg.append("text").attr("x",x2+6).attr("y",y(34)+17).style("font-size","11px").style("fill","var(--ink)").style("font-weight",500).text(`Dec 31, 2027`);
+  svg.append("text").attr("x",x2+6).attr("y",y(34)+30).style("font-size","10.5px").text(`(${pct(thru2712/ex.inForce)} of all)`);
+}
+reg(drawCliff);
+
+/* ================= STATE TABLE ================= */
+const COLS=[["name","State",0],["r","Restrictions",1],["mix","Mix",0],["pr","Proposed",1],["op","Operating",1],["m","Moratoria",1]];
+let sortKey="r",sortDir=-1,showAll=false;
+const stbl=$("#stbl");
+stbl.tHead.innerHTML=`<tr>${COLS.map(([k,l,n])=>`<th class="${n?"n":""}" data-k="${k}"><button type="button">${l}<span class="arr"></span></button></th>`).join("")}</tr>`;
+function renderStates(){
+  const rows=S.states.slice().sort((a,b)=>{const av=sortKey==="mix"?a.m/Math.max(1,a.r):a[sortKey],bv=sortKey==="mix"?b.m/Math.max(1,b.r):b[sortKey];return (typeof av==="string"?av.localeCompare(bv):av-bv)*sortDir||b.r-a.r;});
+  const max=d3.max(S.states,d=>d.r); const list=showAll?rows:rows.slice(0,12);
+  stbl.tBodies[0].innerHTML=list.map(d=>`<tr><td>${esc(d.name)}</td><td class="n">${d.r}</td><td><div class="mix" style="width:${Math.max(8,d.r/max*100)}%">${["m","z","b"].map(k=>d[k]?`<i style="width:${d[k]/d.r*100}%;background:var(${TY[k].v})" title="${TY[k].n}: ${d[k]}"></i>`:"").join("")}</div></td><td class="n">${d.pr}</td><td class="n">${d.op}</td><td class="n">${d.m}</td></tr>`).join("");
+  stbl.querySelectorAll("th").forEach(th=>{const on=th.dataset.k===sortKey;th.setAttribute("aria-sort",on?(sortDir>0?"ascending":"descending"):"none");th.querySelector(".arr").textContent=on?(sortDir>0?" \u25b2":" \u25bc"):"";});
+  $("#stmore").textContent=showAll?"Show the top 12":`Show all ${S.states.length} states`;
+}
+stbl.tHead.querySelectorAll("th").forEach(th=>th.querySelector("button").onclick=()=>{const k=th.dataset.k; if(sortKey===k)sortDir=-sortDir; else{sortKey=k;sortDir=k==="name"?1:-1;} renderStates();});
+$("#stmore").onclick=()=>{showAll=!showAll;renderStates();};
+renderStates();
+
+
+/* ================= HERO TREND (line) ================= */
+const SER=[["t","Total",null],["m","Moratorium","--mor"],["z","Zoning & siting","--zone"],["b","Ban","--ban"]];
+const YR=S.years.map(d=>({y:d.y,m:d.m,z:d.z,b:d.b,t:d.m+d.z+d.b}));
+$("#trend-legend").innerHTML=SER.map(([k,n,v])=>`<span class="chip static"><i class="sw" style="background:${v?`var(${v})`:"var(--ink)"}"></i>${n}</span>`).join("");
+function drawTrend(){
+  const el=$("#trend"); el.innerHTML=""; const W=el.clientWidth||640, narrow=W<520, H=Math.round(Math.min(430,Math.max(280,W*.46))), m={t:18,r:narrow?84:118,b:30,l:34};
+  const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  const x=d3.scalePoint(YR.map(d=>d.y),[m.l+8,W-m.r]), y=d3.scaleLinear([0,380],[H-m.b,m.t]);
+  y.ticks(5).forEach(t=>{svg.append("line").attr("class","grid").attr("x1",m.l).attr("x2",W-m.r+8).attr("y1",y(t)).attr("y2",y(t));svg.append("text").attr("class","tick").attr("x",m.l-6).attr("y",y(t)+4).attr("text-anchor","end").text(t);});
+  YR.filter(d=>!narrow||d.y===2026||(d.y%2===1&&d.y<2025)).forEach(d=>svg.append("text").attr("class","tick").attr("x",x(d.y)).attr("y",H-m.b+18).attr("text-anchor",d.y===2019?"start":d.y===2026?"end":"middle").text(d.y===2026?"2026*":d.y));
+  const col=k=>k==="t"?V("--ink"):V(TY[k].v);
+  [["b"],["z"],["m"],["t"]].forEach(([k])=>{
+    svg.append("path").datum(YR).attr("fill","none").attr("stroke",col(k)).attr("stroke-width",k==="t"?3.2:2.2).attr("stroke-linejoin","round").attr("stroke-linecap","round").attr("d",d3.line().x(d=>x(d.y)).y(d=>y(d[k])));
+  });
+  const last=YR[YR.length-1], prev=YR[YR.length-2], p24=YR[YR.length-3];
+  // end labels (nudged apart)
+  const L=[["t","Total",last.t,narrow?-8:0],["m","Moratorium",last.m,narrow?10:0],["z",narrow?"Zoning":"Zoning & siting",last.z,-17],["b","Ban",last.b,15]];
+  L.forEach(([k,n,v,dy])=>{const yy=y(v)+dy;
+    svg.append("circle").attr("cx",x(last.y)).attr("cy",y(v)).attr("r",4).attr("fill",col(k)).attr("stroke",V("--surface")).attr("stroke-width",2);
+    svg.append("text").attr("x",x(last.y)+10).attr("y",yy-1).style("fill","var(--ink)").style("font-weight",700).style("font-size","12.5px").text(n);
+    svg.append("text").attr("x",x(last.y)+10).attr("y",yy+13).style("fill","var(--ink)").style("font-size","12.5px").text(v);});
+  // call-outs on the total line
+  const lab=(d,txt,dx,dy,anc)=>{svg.append("circle").attr("cx",x(d.y)).attr("cy",y(d.t)).attr("r",4).attr("fill",V("--ink")).attr("stroke",V("--surface")).attr("stroke-width",2);svg.append("text").attr("x",x(d.y)+dx).attr("y",y(d.t)+dy).attr("text-anchor",anc).style("fill","var(--ink)").style("font-weight",700).style("font-size","12.5px").style("paint-order","stroke").style("stroke","var(--surface)").style("stroke-width","4px").text(txt);};
+  lab(prev,"67 in 2025",-10,-6,"end"); lab(p24,"12 in 2024",0,-12,"middle");
+  // hover
+  const g=svg.append("g").attr("pointer-events","none").style("display","none"); const vl=g.append("line").attr("y1",m.t).attr("y2",H-m.b).attr("stroke",V("--muted")).attr("stroke-dasharray","3 3");
+  const dots=SER.map(([k])=>g.append("circle").attr("r",4).attr("fill",col(k)).attr("stroke",V("--surface")).attr("stroke-width",2));
+  svg.append("rect").attr("x",m.l).attr("y",m.t).attr("width",W-m.l-m.r+8).attr("height",H-m.t-m.b).attr("fill","transparent")
+    .on("mousemove",e=>{const [px]=d3.pointer(e); const d=YR.reduce((a,b)=>Math.abs(x(b.y)-px)<Math.abs(x(a.y)-px)?b:a); g.style("display",null); vl.attr("x1",x(d.y)).attr("x2",x(d.y)); SER.forEach(([k],i)=>dots[i].attr("cx",x(d.y)).attr("cy",y(d[k])));
+      showTip(e,`<b>${d.y===2026?"2026 (through early Nov)":d.y}</b><br>Total ${d.t}<br>Moratorium ${d.m}<br>Zoning & siting ${d.z}<br>Ban ${d.b}`);})
+    .on("mouseleave",()=>{g.style("display","none");hideTip();});
+}
+/* ================= TREEMAP ================= */
+function drawTmap(){
+  const el=$("#tmap"); el.innerHTML=""; const W=el.clientWidth||560, H=Math.round(W<520?W*.95:Math.min(600,W*.78));
+  const kids=["m","z","b"].map(k=>({k,name:TY[k].n,children:S.states.filter(d=>d[k]>0).map(d=>({k,name:d.name,v:d[k]}))}));
+  const root=d3.hierarchy({children:kids}).sum(d=>d.v||0).sort((a,b)=>b.value-a.value);
+  d3.treemap().size([W,H]).paddingInner(2).paddingTop(d=>d.depth===1?20:0).round(true)(root);
+  const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  const ink=k=>k==="z"?"#0b1b1d":V("--ontag");
+  root.children.forEach(t=>{const k=t.data.k, c=V(TY[k].v);
+    svg.append("rect").attr("x",t.x0).attr("y",t.y0).attr("width",t.x1-t.x0).attr("height",t.y1-t.y0).attr("fill",c).attr("fill-opacity",.28);
+    svg.append("rect").attr("x",t.x0).attr("y",t.y0).attr("width",t.x1-t.x0).attr("height",18).attr("fill",c);
+    const w=t.x1-t.x0, nm=w>150?`${TY[k].n} \u00b7 ${t.value}`:w>70?TY[k].n.split(" ")[0]+" "+t.value:String(t.value);
+    svg.append("text").attr("x",t.x0+5).attr("y",t.y0+13).style("fill",ink(k)).style("font-weight",700).style("font-size","11px").style("letter-spacing",".03em").style("text-transform","uppercase").text(nm);
+    t.leaves().forEach(l=>{const w=l.x1-l.x0,h=l.y1-l.y0;
+      svg.append("rect").attr("x",l.x0).attr("y",l.y0).attr("width",w).attr("height",h).attr("fill",c).attr("stroke",V("--surface")).attr("stroke-width",1)
+        .on("mousemove",e=>showTip(e,`<b>${esc(l.data.name)}</b><br>${l.data.v} ${TY[k].n.toLowerCase()}${l.data.v>1&&k==="m"?"":""} of ${(S.states.find(s=>s.name===l.data.name)||{}).r} total`)).on("mouseleave",hideTip);
+      if(w>46&&h>24){const big=w>92&&h>40; const tx=svg.append("text").attr("x",l.x0+5).attr("y",l.y0+(big?18:14)).attr("pointer-events","none").style("fill",ink(k)).style("font-weight",600).style("font-size",big?"13px":"11px");
+        const fit=Math.floor((w-8)/(big?7.1:6.1)); tx.text(l.data.name.length>fit?l.data.name.slice(0,Math.max(3,fit-1))+"\u2026":l.data.name);
+        if(h>(big?58:38)&&w>40)svg.append("text").attr("x",l.x0+5).attr("y",l.y0+(big?34:27)).attr("pointer-events","none").style("fill",ink(k)).style("font-size","11px").style("opacity",.85).text(l.data.v);}
+    });
+  });
+}
+reg(drawTrend); reg(drawTmap);
+
+})();
+</script>
+</body>
+</html>
