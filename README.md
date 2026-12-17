@@ -4,7 +4,7 @@ A scroll-driven data story about local data center restrictions in the United St
 Hundreds of towns paused, limited or banned new data centers in 2025 and 2026. Most of those
 pauses last about a year, so the first wave is running out.
 
-**Live version:** add your GitHub Pages link here after you turn Pages on.
+**Live version:** https://suraj-saxena-harvard.github.io/data-center-pauses/
 
 ## The story
 1. Most local actions are temporary pauses (moratoria), not bans.
@@ -23,6 +23,14 @@ pauses last about a year, so the first wave is running out.
 - Operating and proposed data centers: FracTracker Alliance (2026), https://www.fractracker.org/data-centers/. Latest record Oct 27, 2026. Its list of running sites is incomplete (none in Florida, Kansas, Utah; one in Michigan).
 - Town locations: GeoNames (CC BY 4.0). Map boundaries: U.S. Census via us-atlas.
 - Data last refreshed December 2, 2026.
+
+## Credits
+
+Created by Suraj Saxena, Harvard University, December 2026.
+
+Built with Claude (Anthropic) as a data visualization assistant. Claude helped with the story structure, the D3 charts, the plain-language copy and the county comparison calculations. The data choices, the headline and the final review are mine.
+
+Charts also built in Datawrapper and Flourish for the submission. The page uses D3 and topojson-client, and the Roboto font from Google Fonts.
 
 ## What I added
 The county comparisons (typical U.S. county is about 68 miles from a running data center; 14% are within 25 miles; proposal baselines of about 29% to 32%) are my own calculations. See `scripts/` and the methods note at the bottom of the page.
